@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uma's Staff</title>
+<meta name="claude:search" content="The staff side of a demo restaurant website: a login page, a dashboard, event request approvals, event creation and editing, menu management and an email digest preview. Staff sign in, review and approve requests, create and cancel events, and add or edit dishes. Times New Roman on warm paper with a dark sidebar and red suzani textile borders, like a restaurant back office.">
+<style>
+/* VOICE: calm back office for a family restaurant
+   IDEA: the paper menu and suzani textile borders from the public site
+   PICTURE: suzani textile behind the login, Uma's own dish photos in the menu
+   COLOUR and TYPE: paper #F4EDE1, ink #1C1714, suzani red #9E2A2B, teal #2F6B66, pale green #E3EFD9; Times New Roman throughout
+   LAYOUT: dark sidebar plus a working area, matching the approved mockups */
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4EDE1;color:#1C1714;font:17px/1.5 'Times New Roman',Times,serif}
+[hidden]{display:none!important}
+a{color:#9E2A2B}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:2px solid #2F6B66;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.band{height:28px;background:url(images/border.svg) repeat-x left center;background-size:auto 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;font-size:14px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;border:1px solid #9E2A2B;background:#9E2A2B;color:#FBF7EF;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#7E2122}
+.btn.line{background:transparent;color:#1C1714;border-color:#1C1714}.btn.line:hover{background:#EBE1CF}
+.btn.sm{min-height:38px;padding:0 14px;font-size:13px}
+.btn[disabled]{background:#DCD2C2;border-color:#DCD2C2;color:#6B5E52;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:#9E2A2B;text-decoration:underline;cursor:pointer;font-size:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.eyebrow{margin:0;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#9E2A2B}
+.lbl{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#6B5E52}
+h1{margin:0;font-size:44px;line-height:1.08;font-weight:400}
+h2{margin:0;font-size:26px;font-weight:400;font-style:italic}
+.p{margin:0;font-size:18px;line-height:1.6;color:#4A3F36}
+.card{background:#FBF7EF;border:1px solid #CDBFA8}.card>.in{padding:26px 32px 30px}
+.aside{background:#EBE1CF;padding:24px 26px;display:flex;flex-direction:column;gap:14px;align-self:start}
+.tag{display:inline-flex;align-items:center;padding:4px 10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;background:#E3EFD9;color:#2F4A22}
+.tag.pend{background:#F7E9C4;color:#6A4B0E}.tag.red{background:#F2D9D6;color:#5E1718}.tag.off{background:#E4DCCF;color:#4A3F36}.tag.teal{background:#DCE8E5;color:#1C3F3C}
+.msg{display:flex;gap:14px;align-items:flex-start;padding:16px 20px;border:1px solid #2F6B66;background:#DCE8E5;color:#1C3F3C}
+.msg b.i{flex:none;width:26px;height:26px;border-radius:50%;background:#2F6B66;color:#FBF7EF;display:flex;align-items:center;justify-content:center;font-size:15px;font-style:italic;font-weight:400}
+.msg.err{border-color:#9E2A2B;background:#F2D9D6;color:#5E1718}.msg.err b.i{background:#9E2A2B}
+.msg.warn{border-color:#B98A1E;background:#F7E9C4;color:#5A400C}.msg.warn b.i{background:#B98A1E}
+.msg.ok{border-color:#6F9A5B;background:#E3EFD9;color:#2F4A22}.msg.ok b.i{background:#6F9A5B}
+.msg p{margin:0}.msg .t{font-size:19px}
+.fd{display:flex;flex-direction:column;gap:6px}.fd label,.fd .l{font-size:15px;color:#4A3F36}
+.fd input,.fd select,.fd textarea{height:48px;padding:0 13px;border:1px solid #8C7B68;background:#fff;color:#1C1714;font-size:17px;width:100%}
+.fd textarea{height:auto;min-height:90px;padding:11px 13px;line-height:1.5;resize:vertical}
+.fd .e{font-size:15px;color:#9E2A2B}.fd .h{font-size:14px;color:#6B5E52;font-style:italic}
+.bad{border:2px solid #9E2A2B!important;background:#FBEFEC!important}
+.star{color:#9E2A2B}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.split{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;margin-top:24px;align-items:start}
+.dl{display:grid;grid-template-columns:190px minmax(0,1fr);margin:0}
+.dl dt{padding:14px 0 14px 4px;border-top:1px solid #DCD2C2;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#6B5E52}
+.dl dd{margin:0;padding:12px 4px 12px 0;border-top:1px solid #DCD2C2;font-size:18px;line-height:1.5}
+.dl .hl{background:#F7E9C4}
+table{width:100%;border-collapse:collapse}
+th{font-weight:400;text-align:left;padding:0 12px 12px 0;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#6B5E52;white-space:nowrap}
+td{padding:14px 12px 14px 0;border-top:1px solid #DCD2C2;font-size:17px;vertical-align:middle}
+td small{display:block;font-size:15px;color:#6B5E52}
+.num{text-align:right}.ctr{text-align:center}
+.scroll{overflow-x:auto}
+.tabs{display:flex;gap:34px;border-bottom:1px solid #CDBFA8;margin-top:24px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:12px 0;font-size:15px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;color:#1C1714}
+.tabs button[aria-selected=true]{color:#9E2A2B;border-bottom-color:#9E2A2B}
+.filter{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-top:20px;padding:16px 20px;background:#EBE1CF}
+.filter .fd{width:160px}
+.chip{min-height:38px;padding:0 14px;border:1px solid #CDBFA8;background:transparent;cursor:pointer;font-size:16px}
+.chip[aria-pressed=true]{background:#1C1714;color:#FBF7EF;border-color:#1C1714}
+.okicon{width:54px;height:54px;border-radius:50%;background:#2F6B66;display:flex;align-items:center;justify-content:center;flex:none}
+.thumb{width:60px;height:60px;object-fit:cover;display:block}
+.ph{background:url(images/placeholder.svg) repeat;background-size:56px 56px}
+.check{display:flex;gap:10px;align-items:center;font-size:17px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:#1C1714}
+.seg{display:flex}.seg button{min-height:46px;padding:0 20px;border:1px solid #8C7B68;background:#fff;cursor:pointer;font-size:17px}.seg button+button{border-left:0}.seg button[aria-pressed=true]{background:#1C1714;color:#FBF7EF;border-color:#1C1714}
+.overlay{position:absolute;top:0;left:0;width:100%;z-index:50;background:rgba(28,23,20,.58);display:flex;align-items:flex-start;justify-content:center;padding:0 16px}
+.dialog{width:min(620px,100%);background:#FBF7EF;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.dialog .in{padding:30px 36px 34px;display:flex;flex-direction:column;gap:16px}
+.spin{width:22px;height:22px;border:2.5px solid rgba(47,107,102,.25);border-top-color:#2F6B66;border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.photos{display:flex;gap:14px;flex-wrap:wrap}
+.photo{position:relative;width:180px}.photo img,.photo .ph{width:180px;height:140px;object-fit:cover;display:block}
+.photo button{position:absolute;top:8px;right:8px;background:#FBF7EF;border:1px solid #1C1714;font-size:14px;padding:3px 10px;cursor:pointer}
+.photo .tag{position:absolute;left:8px;top:8px}
+.photo p{margin:6px 0 0;font-size:14px;color:#6B5E52;overflow-wrap:anywhere}
+.drop{width:180px;height:140px;border:1.5px dashed #8C7B68;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;cursor:pointer;font-size:15px}
+.drop small{font-size:13px;color:#6B5E52}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop.bad{border:2px dashed #9E2A2B!important}
+</style>
+
+<!-- login screens -->
+<style>
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:48px 16px;background:#3a2a24 url(images/suzani-level.jpg) center/cover}
+#auth .box{width:min(520px,100%);background:#FBF7EF;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#auth .in{padding:32px 44px 38px;display:flex;flex-direction:column;gap:16px}
+#auth h1{text-align:center;font-size:36px;font-style:italic}
+#auth .logo{width:180px;display:block;align-self:center}
+#auth .sub{margin:0;text-align:center;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#9E2A2B}
+#auth .center{text-align:center}
+</style>
+<div id="auth" hidden><div class="box"><div class="band"></div><div class="in" id="auth-in"></div><div class="band"></div></div></div>
+
+<!-- staff shell -->
+<style>
+#app{display:flex;min-height:100vh;flex-wrap:wrap}
+#side{flex:0 0 260px;background:#1C1714;color:#EFE6D6;padding:30px 22px;display:flex;flex-direction:column;gap:24px}
+#side img{width:160px;display:block}
+#side nav{display:flex;flex-direction:column;gap:4px}
+#side nav button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:0;background:transparent;color:#EFE6D6;font-size:17px;cursor:pointer;text-align:left}
+#side nav button::before{content:"";width:8px;height:8px;border-radius:50%;background:#6B5E52;flex:none}
+#side nav button[aria-current=page]{background:#E3B64A;color:#1C1714}
+#side nav button[aria-current=page]::before{background:#9E2A2B}
+#side nav button .n{margin-left:auto;font-size:13px;background:#9E2A2B;color:#FBF7EF;border-radius:10px;padding:1px 8px}
+#who{margin-top:auto;padding:16px;background:#9E2A2B;font-size:14px;line-height:1.5;color:#F2D9D6}
+#who b{display:block;font-weight:400;font-size:16px;color:#FBF7EF}
+#demo{font-size:13px;color:#A89A87;display:flex;flex-direction:column;gap:6px;border-top:1px solid #3A322C;padding-top:12px}
+#demo button{background:none;border:0;padding:0;color:#CFC3B0;text-decoration:underline;cursor:pointer;font-size:13px;text-align:left}
+#demo label{display:flex;gap:8px;align-items:center;cursor:pointer}
+#main{flex:999 1 560px;min-width:0;padding:36px 52px 72px}
+#crumbs{font-size:14px;letter-spacing:.06em;color:#6B5E52;margin-bottom:12px}
+@media (max-width:860px){
+  #side{flex-basis:100%;padding:18px}#side nav{flex-direction:row;flex-wrap:wrap}#who{margin-top:0}
+  #main{padding:24px 18px 56px}.split,.g2,.g3,.g4,.dl{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}.filter .fd{width:100%}
+}
+</style>
+<div id="app" hidden>
+  <aside id="side">
+    <img src="images/logo2-light.png" alt="Uma's, Eurasian Cuisine, SLO California">
+    <p class="eyebrow" style="color:#E3B64A">Staff dashboard</p>
+    <nav id="nav" aria-label="Staff"></nav>
+    <div id="who"></div>
+    <div id="demo"><span>Demo tools</span><label><input type="checkbox" id="fail-save"> Simulate a save error</label><button type="button" id="reset-demo">Reset demo data</button></div>
+  </aside>
+  <main id="main"><div id="crumbs"></div><div id="view"></div></main>
+</div>
+<div id="modal" class="overlay" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-h"><div class="band"></div><div class="in" id="dlg"></div></div></div>
+
+<script>
+{
+/* ================= data ================= */
+const ACCOUNTS = {
+  'conrad@umasslo.com': { pw: 'umas123', name: 'Conrad Karl', role: 'owner', first: 'Conrad' },
+  'kiana@umasslo.com': { pw: 'umas123', name: 'Kiana', role: 'manager', first: 'Kiana' },
+  'alex@umasslo.com': { pw: 'umas123', name: 'Alex', role: 'manager', first: 'Alex', inactive: true }
+};
+const CATS = ['Salads & Appetizers', 'Soups', 'Dumplings & Noodles', 'Kebob Platters', 'Drinks'];
+const SEED = () => ({
+  pending: [
+    { id: 'r1', ev: 'SWE Winter Kickoff Dinner', host: 'Priya Shah', org: 'Cal Poly Society of Women Engineers', email: 'priya.shah@calpoly.edu', phone: '(805) 555-0187', type: 'Student club gathering', date: '2027-01-14', start: '18:00', end: '20:30', guests: 24, desc: 'Dinner to welcome members back for winter quarter, with a short welcome from our president.', special: 'Two long tables near the back; vegetarian options for about 8 guests; a microphone if you have one.', sub: '2026-12-07 20:14', status: 'Pending', qs: null, reply: null },
+    { id: 'r2', ev: '70th Birthday Dinner', host: 'David Kim', org: '', email: 'dkim@email.com', phone: '(805) 555-0122', type: 'Birthday', date: '2027-01-10', start: '17:00', end: '19:30', guests: 14, desc: 'A family dinner for my mother’s 70th birthday.', special: 'A cake brought from outside, if that’s alright.', sub: '2026-12-05 11:02', status: 'Pending', qs: null, reply: null },
+    { id: 'r3', ev: 'Torres–Hale Rehearsal Dinner', host: 'Mia Torres', org: '', email: 'mia.torres@email.com', phone: '(805) 555-0175', type: 'Rehearsal dinner', date: '2027-01-23', start: '17:30', end: '20:30', guests: 30, desc: 'Rehearsal dinner for our wedding party and families.', special: 'Family-style plates; a few short toasts.', sub: '2026-12-02 18:40', status: 'Pending', qs: null, reply: null },
+    { id: 'r4', ev: 'Holiday Team Dinner', host: 'Rachel Nguyen', org: 'Coastal Wealth Partners', email: 'rnguyen@coastalwealth.com', phone: '(805) 555-0109', type: 'Work event', date: '2026-12-04', start: '18:30', end: '21:00', guests: 18, desc: 'End-of-year dinner for our office.', special: '', sub: '2026-11-24 09:15', status: 'Pending', qs: null, reply: null }
+  ],
+  approved: [
+    { id: 'a1', ev: 'Surf Team End-of-Quarter Dinner', host: 'Jordan Rivera', org: 'Cal Poly Surf Team', email: 'jrivera@calpoly.edu', phone: '(805) 555-0142', type: 'Student club gathering', date: '2026-12-10', start: '17:00', end: '20:00', guests: 40, desc: 'Dinner for team members to close out fall quarter. Family-style plates if possible.', special: 'Long tables for 40; vegetarian options for about 10 guests; a microphone for a short toast.' },
+    { id: 'a2', ev: 'Russian Language Circle Social', host: 'Anya Petrova', org: 'Russian Language Circle', email: 'apetrova@calpoly.edu', phone: '(805) 555-0151', type: 'Student club gathering', date: '2026-12-18', start: '18:00', end: '20:00', guests: 18, desc: 'Conversation night with tea and small plates.', special: 'A corner table area; pelmeni if possible.' },
+    { id: 'a3', ev: 'Holiday Office Party', host: 'Sam Okafor', org: 'SLO Design Co.', email: 'sam@slodesign.co', phone: '(805) 555-0190', type: 'Work event', date: '2027-01-09', start: '19:00', end: '22:00', guests: 25, desc: 'Holiday party for our studio.', special: 'Background music is fine.' },
+    { id: 'a4', ev: 'Book Club Dinner', host: 'Lena Choi', org: '', email: 'lena.choi@email.com', phone: '(805) 555-0133', type: 'Birthday', date: '2026-11-28', start: '18:00', end: '20:00', guests: 12, desc: 'Monthly book club dinner.', special: '' }
+  ],
+  events: [
+    { id: 'e1', name: 'Live Music Fridays', type: 'Live music', date: '2026-12-11', start: '19:00', end: '21:00', desc: 'Live music in the dining room every Friday night. No cover.', status: 'Scheduled', rsvp: true, rsvps: [{ n: 'Hannah Lee', e: 'hannah@email.com', c: 2 }, { n: 'Tom Ruiz', e: 'tom@email.com', c: 4 }] },
+    { id: 'e2', name: 'Georgian Wine Pairing', type: 'Wine night', date: '2026-12-17', start: '18:00', end: '20:30', desc: 'Georgian wines paired with dishes from the kitchen. Seats are limited, so please RSVP.', status: 'Scheduled', rsvp: true, rsvps: Array.from({ length: 9 }, (_, i) => ({ n: 'Guest ' + (i + 1), e: 'guest' + (i + 1) + '@email.com', c: 2 })) },
+    { id: 'e3', name: 'Live Music Fridays', type: 'Live music', date: '2026-12-18', start: '19:00', end: '21:00', desc: 'Live music in the dining room every Friday night. No cover.', status: 'Scheduled', rsvp: true, rsvps: [] },
+    { id: 'e4', name: 'Live Music Fridays', type: 'Live music', date: '2027-01-08', start: '19:00', end: '21:00', desc: 'Live music in the dining room every Friday night. No cover.', status: 'Scheduled', rsvp: true, rsvps: [] },
+    { id: 'e5', name: 'Live Music Fridays', type: 'Live music', date: '2027-01-15', start: '19:00', end: '21:00', desc: 'Live music in the dining room every Friday night. No cover.', status: 'Scheduled', rsvp: true, rsvps: [] },
+    { id: 'e6', name: 'Georgian Wine Pairing', type: 'Wine night', date: '2027-01-21', start: '18:00', end: '20:30', desc: 'Georgian wines paired with khachapuri and small plates from the kitchen. Seats are limited, so please RSVP.', status: 'Scheduled', rsvp: true, rsvps: [{ n: 'Marcus Bell', e: 'marcus.bell@email.com', c: 2 }] },
+    { id: 'e7', name: 'Live Music Fridays', type: 'Live music', date: '2027-01-22', start: '19:00', end: '21:00', desc: 'Live music in the dining room every Friday night. No cover.', status: 'Scheduled', rsvp: true, rsvps: [] },
+    { id: 'e8', name: 'Live Music Fridays', type: 'Live music', date: '2027-01-29', start: '19:00', end: '21:00', desc: 'Live music in the dining room every Friday night. No cover.', status: 'Scheduled', rsvp: true, rsvps: [] }
+  ],
+  menu: [
+    ['Samsa', 0, 10, 'Savory baked pastry filled with meat and onions, served with spicy tomato sauce.', 'Uzbekistan', 'a savory baked hand pie', 'samsa.jpg', ['Spicy']],
+    ['Scallion Pancakes', 0, 14, 'Central Asian style pan-fried savory pancakes, served with garlic dill yogurt sauce.', 'Central Asia', 'a flaky, pan-fried flatbread', 'scallion-pancakes.jpg', ['Vegetarian']],
+    ['Uma’s Salad', 0, 22, 'Fried eggplant, roasted bell peppers, tomatoes, garlic, dill, cilantro and feta cheese.', 'House recipe', 'a warm roasted-vegetable salad', '', ['Vegetarian', 'Gluten-free']],
+    ['Labneh Salad', 0, 20, 'Radishes, cucumbers, scallions, bell peppers, garlic and fresh herbs with a yogurt dressing.', 'Central Asia', 'a crunchy chopped salad in tangy yogurt', 'labne-salad.jpg', ['Vegetarian', 'Gluten-free']],
+    ['Korean Carrot Salad', 0, 18, 'Shredded carrots, garlic, spices and vinegar.', 'Korea · Uzbekistan', 'a tangy, garlicky carrot slaw', 'korean-carrot-salad.jpg', ['Vegetarian', 'Vegan', 'Gluten-free', 'Spicy']],
+    ['Kimchi Salad', 0, 20, 'Napa cabbage, daikon radish, bell peppers and spicy cucumber.', 'Korea', 'a spicy, crunchy pickled slaw', '', ['Vegetarian', 'Vegan', 'Gluten-free', 'Spicy']],
+    ['Borscht', 1, 18, 'A Ukrainian classic made with beef, beets, cabbage, potatoes and carrots, served with sour cream.', 'Ukraine', 'a hearty beet and beef soup', '', ['Gluten-free']],
+    ['Mushroom-Barley Soup', 1, 14, 'Mushroom, barley and vegetables.', 'Eastern Europe', 'a cozy vegetable and grain soup', '', ['Vegetarian', 'Vegan']],
+    ['Lagman', 2, 24, 'Hand-spun noodles with beef, napa cabbage, daikon radish, green beans, bell peppers and chayote squash, topped with chili paste and fresh herbs.', 'Uzbekistan', 'a hearty hand-pulled noodle stir-fry', 'lagman.jpg', ['Spicy']],
+    ['Manti with Meat', 2, 26, 'Large, handmade steamed dumplings filled with ground lamb and beef, topped with sautéed onions, fresh herbs and yogurt sauce.', 'Uzbekistan', 'a large, juicy steamed dumpling', 'manti-with-meat.jpg', []],
+    ['Manti with Pumpkin', 2, 26, 'Large, handmade steamed dumplings filled with savory pumpkin and onions, topped with sautéed onions, fresh herbs and yogurt sauce.', 'Uzbekistan', 'a steamed dumpling with a sweet-savory squash filling', 'manti-pumpkin.jpg', ['Vegetarian']],
+    ['Pelmeni', 2, 28, 'Small Russian-style boiled dumplings filled with ground lamb and beef, topped with sautéed onions, fresh herbs and yogurt sauce.', 'Russia', 'small, tender tortellini', '', [], 'Unavailable'],
+    ['Chicken Kebob Platter', 3, null, 'Grilled chicken kebob served as a full platter.', 'Central Asia', 'a grilled skewer plate', 'chicken-kebob-platter.jpg', ['Gluten-free'], 'Draft'],
+    ['Filet Mignon Kebob Platter', 3, null, 'Grilled filet mignon kebob served as a full platter.', 'Central Asia', 'a grilled steak skewer plate', 'filet-mignon-kebob-platter.jpg', ['Gluten-free'], 'Draft'],
+    ['Salmon Kebob Platter', 3, null, 'Grilled salmon kebob served as a full platter.', 'Central Asia', 'a grilled fish skewer plate', 'salmon-kebob-platter.jpg', ['Gluten-free'], 'Draft'],
+    ['Pot of Loose-Leaf Green Tea', 4, 6, 'A full pot, brewed to order.', '', '', '', ['Vegetarian', 'Vegan', 'Gluten-free']],
+    ['Coffee', 4, 4, 'Freshly ground and brewed.', '', '', '', ['Vegetarian', 'Vegan', 'Gluten-free']],
+    ['Fountain Soda', 4, 3, 'Coca-Cola, Diet Coke, Coke Zero Sugar, Sprite, Lemonade, Mr. Pibb Xtra or Club Soda.', '', '', '', ['Vegetarian', 'Vegan', 'Gluten-free']]
+  ].map(([title, c, price, desc, origin, think, photo, tags, status], i) => ({ id: 'm' + (i + 1), title, cat: CATS[c], price, desc, origin, think, photos: photo ? [{ src: 'images/' + photo, name: photo }] : [], tags, status: status || 'Published', by: 'Kiana', at: '2026-12-01 10:00' })),
+  log: [{ t: 'Kiana marked Pelmeni as unavailable', at: '2026-12-06 16:02' }, { t: 'Georgian Wine Pairing reached 18 RSVPs', at: '2026-12-05 12:00' }],
+  subscribers: 312, users: {}
+});
+const KEY = 'uma-admin-v1';
+let D;
+try { D = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (x) { D = null; }
+if (!D || !D.menu) D = SEED();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (x) {} };
+let S = null;
+try { S = JSON.parse(sessionStorage.getItem('uma-admin-session') || 'null'); } catch (x) {}
+const setSession = s => { S = s; try { s ? sessionStorage.setItem('uma-admin-session', JSON.stringify(s)) : sessionStorage.removeItem('uma-admin-session'); } catch (x) {} };
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const now = () => new Date();
+const todayIso = () => { const d = now(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const longDate = s => { if (!s) return '—'; const d = parse(s); return `${DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+const shortDate = s => { const d = parse(s); return `${DOW[d.getDay()].slice(0, 3)}, ${MON[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()}`; };
+const t12 = t => { if (!t) return '—'; let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad(m)} ${ap}`; };
+const span = (a, b) => `${t12(a)}–${t12(b)}`;
+const stamp = () => { const d = now(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const stampText = s => { const [d, t] = s.split(' '); return `${longDate(d)} at ${t12(t)}`; };
+const money = p => p == null || p === '' ? '—' : '$' + Number(p).toFixed(2);
+const log = t => { D.log.unshift({ t, at: stamp() }); D.log = D.log.slice(0, 12); };
+const OK = '<span class="okicon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FBF7EF" stroke-width="2.6"><path d="M5 12l5 5L20 7"/></svg></span>';
+const msg = (kind, title, lines = []) => `<div class="msg ${kind}" role="${kind === 'err' ? 'alert' : 'status'}"><b class="i" aria-hidden="true">${kind === 'ok' ? '✓' : kind === 'info' ? 'i' : '!'}</b><div style="display:flex;flex-direction:column;gap:4px"><p class="t">${title}</p>${lines.map(l => `<p>${l}</p>`).join('')}</div></div>`;
+const dl = (rows, hl = []) => '<dl class="dl">' + rows.map(([k, v]) => `<dt class="${hl.includes(k) ? 'hl' : ''}">${k}</dt><dd class="${hl.includes(k) ? 'hl' : ''}">${v}</dd>`).join('') + '</dl>';
+const card = inner => `<div class="card"><div class="band"></div><div class="in">${inner}</div></div>`;
+const fld = (id, label, value, o = {}) => {
+  const req = o.req ? ' <span class="star">*</span>' : '';
+  const bad = o.err ? ' bad' : '';
+  let ctl;
+  if (o.area) ctl = `<textarea id="${id}" class="${bad}" placeholder="${esc(o.ph || '')}">${esc(value)}</textarea>`;
+  else if (o.opts) ctl = `<select id="${id}" class="${bad}">${o.opts.map(x => `<option value="${esc(x[0])}"${x[0] === value ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select>`;
+  else ctl = `<input id="${id}" class="${bad}" type="${o.type || 'text'}" value="${esc(value)}" placeholder="${esc(o.ph || '')}"${o.extra || ''}>`;
+  return `<div class="fd"><label for="${id}">${label}${req}</label>${ctl}${o.err ? `<span class="e">${o.err}</span>` : o.hint ? `<span class="h">${o.hint}</span>` : ''}</div>`;
+};
+const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+const overlaps = (date, start, end, skipId) => D.events.find(e => e.id !== skipId && e.status !== 'Canceled' && e.date === date && start < e.end && end > e.start);
+const isOwner = () => S && S.role === 'owner';
+
+/* ================= dialog ================= */
+let lastFocus = null;
+let lastY = 0;
+document.addEventListener('pointerdown', e => { lastY = e.pageY; }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const r = document.activeElement && document.activeElement.getBoundingClientRect ? document.activeElement.getBoundingClientRect() : null; if (r) lastY = r.top + window.scrollY; } }, true);
+function dialog(html){
+  lastFocus = document.activeElement; $('#dlg').innerHTML = html;
+  const m = $('#modal'); m.hidden = false;
+  /* the page may be shown at full height inside the viewer, so place the box next to where the person clicked */
+  m.style.height = Math.max(document.documentElement.scrollHeight, window.innerHeight) + 'px';
+  const box = m.querySelector('.dialog');
+  box.style.marginTop = Math.max(16, Math.min(lastY - 160, document.documentElement.scrollHeight - box.offsetHeight - 40)) + 'px';
+  try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { box.scrollIntoView(); }
+  const f = $('#dlg').querySelector('button, input, textarea'); if (f) f.focus({ preventScroll: true });
+}
+function closeDialog(){ $('#modal').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-closedlg]')) closeDialog(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeDialog(); });
+
+/* ================= routing ================= */
+const ui = { view: 'dashboard', tab: 'pending', filter: null, id: null, sub: null, dirty: null, menuQ: '', menuCat: 'All', evQ: { q: '', from: '', to: '', type: '' }, form: null };
+function go(view, extra = {}, force){
+  if (ui.dirty && !force) { askUnsaved(() => go(view, extra, true)); return; }
+  Object.assign(ui, { view, sub: null, form: null, dirty: null }, extra);
+  try { history.replaceState(null, '', '#' + view); } catch (x) {}
+  render(); window.scrollTo(0, 0);
+}
+function askUnsaved(next){
+  dialog(`<h2 id="dlg-h">You have unsaved changes</h2><p class="p">${esc(ui.dirty.label)}. Save before leaving this page?</p><div class="row"><button class="btn" id="u-save">Save changes</button><button class="btn line" id="u-discard">Discard changes</button></div>`);
+  $('#u-save').onclick = () => { closeDialog(); if (ui.dirty.save()) next(); };
+  $('#u-discard').onclick = () => { closeDialog(); ui.dirty = null; next(); };
+}
+
+/* ================= auth ================= */
+const auth = { view: 'login', note: '', email: '', resetFor: '' };
+function renderAuth(){
+  $('#app').hidden = true; $('#auth').hidden = false;
+  const box = $('#auth-in');
+  const head = `<img class="logo" src="images/logo2.png" alt="Uma's, Eurasian Cuisine, SLO California"><p class="sub">Staff login</p>`;
+  if (auth.view === 'login') {
+    box.innerHTML = head + `<h1>Welcome back</h1>${auth.note}<form id="login" novalidate style="display:flex;flex-direction:column;gap:14px">${fld('lg-email', 'Email', auth.email, { type: 'email' })}${fld('lg-pw', 'Password', '', { type: 'password', err: auth.pwErr })}<div style="text-align:right;margin-top:-6px"><button type="button" class="link" id="to-forgot">Forgot password?</button></div><button class="btn" type="submit" style="width:100%">Log in</button></form><p class="center" style="margin:0;font-size:14px;color:#6B5E52;font-style:italic">Demo login: conrad@umasslo.com · umas123</p>`;
+    $('#login').onsubmit = e => { e.preventDefault(); doLogin(); };
+    $('#to-forgot').onclick = () => { auth.view = 'forgot'; auth.note = ''; renderAuth(); };
+    (auth.email ? $('#lg-pw') : $('#lg-email')).focus();
+  } else if (auth.view === 'forgot') {
+    box.innerHTML = head + `<h1>Reset your password</h1><p class="p center" style="font-size:17px">Enter the email you use to log in and we’ll send you a reset link.</p>${auth.note}<form id="forgot" novalidate style="display:flex;flex-direction:column;gap:14px">${fld('fp-email', 'Email', auth.email, { type: 'email' })}<button class="btn" type="submit" style="width:100%">Send reset link</button></form><button type="button" class="link center" id="to-login">← Back to log in</button>`;
+    $('#forgot').onsubmit = e => {
+      e.preventDefault(); const em = v('fp-email').toLowerCase(); auth.email = em;
+      if (!/^\S+@\S+\.\S+$/.test(em)) { auth.note = msg('err', 'Please enter a valid email address.'); renderAuth(); return; }
+      auth.resetFor = em;
+      auth.note = msg('info', 'Check your email.', [`If ${esc(em)} has a staff account, a reset link is on its way. The link works for 1 hour.`, `<button type="button" class="link" id="open-reset">Demo: open the reset link</button>`]);
+      renderAuth(); const o = $('#open-reset'); if (o) o.onclick = () => { auth.view = 'reset'; auth.note = ''; renderAuth(); };
+    };
+    $('#to-login').onclick = () => { auth.view = 'login'; auth.note = ''; renderAuth(); };
+  } else if (auth.view === 'reset') {
+    box.innerHTML = head + `<h1>Choose a new password</h1><p class="p center" style="font-size:17px">For ${esc(auth.resetFor)}</p>${auth.note}<form id="reset" novalidate style="display:flex;flex-direction:column;gap:14px">${fld('np1', 'New password', '', { type: 'password', hint: 'At least 6 characters, with a number' })}${fld('np2', 'Confirm new password', '', { type: 'password' })}<button class="btn" type="submit" style="width:100%">Save new password</button></form>`;
+    $('#reset').onsubmit = e => {
+      e.preventDefault(); const a = $('#np1').value, b = $('#np2').value;
+      if (a.length < 6 || !/\d/.test(a)) { auth.note = msg('err', 'Please choose a password of at least 6 characters, with a number.'); renderAuth(); return; }
+      if (a !== b) { auth.note = msg('err', 'The two passwords don’t match.'); renderAuth(); return; }
+      if (ACCOUNTS[auth.resetFor]) { D.users[auth.resetFor] = { ...(D.users[auth.resetFor] || {}), pw: a }; save(); }
+      auth.view = 'login'; auth.email = auth.resetFor; auth.note = msg('ok', 'Your new password is saved.', ['Log in with it below.']); renderAuth();
+    };
+  } else if (auth.view === 'locked') {
+    const u = D.users[auth.email] || {}; const until = new Date(u.lockedUntil);
+    box.innerHTML = head + `<div class="center" style="display:flex;flex-direction:column;gap:12px;align-items:center"><span class="okicon" style="background:#1C1714" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E3B64A" stroke-width="2"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h1>Account locked for 15 minutes</h1><p class="p">There were five unsuccessful attempts to log in to ${esc(auth.email)}. For your security, the account is locked until ${t12(pad(until.getHours()) + ':' + pad(until.getMinutes()))}.</p><p class="p" style="font-size:16px">We’ve sent an email to ${esc(auth.email)} about this. If it wasn’t you, reset your password once the lock ends.</p></div><button class="btn line" id="to-forgot2" style="width:100%">Reset password</button><button type="button" class="link center" id="to-login2">← Back to log in</button>`;
+    $('#to-forgot2').onclick = () => { auth.view = 'forgot'; auth.note = ''; renderAuth(); };
+    $('#to-login2').onclick = () => { auth.view = 'login'; auth.note = ''; renderAuth(); };
+  } else if (auth.view === 'inactive') {
+    box.innerHTML = head + `<div class="center" style="display:flex;flex-direction:column;gap:12px;align-items:center"><span class="okicon" style="background:#9E2A2B;color:#FBF7EF;font-size:28px;font-style:italic" aria-hidden="true">!</span><h1>This account is inactive</h1><p class="p">The staff account for ${esc(auth.email)} has been deactivated, so it can’t open the staff dashboard.</p><p class="p">Please contact the restaurant owner, Conrad Karl, to have it turned back on.</p></div><button class="btn line" id="to-login3" style="width:100%">Back to log in</button>`;
+    $('#to-login3').onclick = () => { auth.view = 'login'; auth.note = ''; auth.email = ''; renderAuth(); };
+  }
+}
+function doLogin(){
+  const em = v('lg-email').toLowerCase(), pw = $('#lg-pw').value;
+  auth.email = em; auth.pwErr = '';
+  const acct = ACCOUNTS[em]; const u = D.users[em] = D.users[em] || {};
+  if (u.lockedUntil && Date.now() < u.lockedUntil) { auth.view = 'locked'; renderAuth(); return; }
+  if (acct && acct.inactive) { auth.view = 'inactive'; renderAuth(); return; }
+  const realPw = u.pw || (acct && acct.pw);
+  if (!acct || pw !== realPw) {
+    u.fails = (u.fails || 0) + 1;
+    if (u.fails >= 5) { u.lockedUntil = Date.now() + 15 * 60 * 1000; u.fails = 0; save(); auth.view = 'locked'; renderAuth(); return; }
+    save();
+    auth.note = msg('err', 'The email or password is incorrect.', [`Check them and try again. ${5 - u.fails} ${5 - u.fails === 1 ? 'try' : 'tries'} left before the account locks for 15 minutes.`]);
+    auth.pwErr = 'Please enter your password again.'; renderAuth(); return;
+  }
+  u.fails = 0; u.lastLogin = stamp(); save();
+  setSession({ email: em, name: acct.name, first: acct.first, role: acct.role });
+  auth.note = ''; auth.view = 'login';
+  ui.view = 'dashboard'; render();
+}
+
+/* ================= shell ================= */
+function render(){
+  if (!S) { renderAuth(); return; }
+  $('#auth').hidden = true; $('#app').hidden = false;
+  const items = [['dashboard', 'Dashboard'], ...(isOwner() ? [['requests', 'Event requests', D.pending.length]] : []), ['events', 'Events & calendar'], ['menu', 'Manage menu'], ['logout', 'Log out']];
+  $('#nav').innerHTML = items.map(([k, l, n]) => `<button type="button" data-nav="${k}" ${ui.view === k || (k === 'requests' && ui.view === 'create') ? 'aria-current="page"' : ''}>${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('');
+  $('#who').innerHTML = `Signed in as<b>${esc(S.name)} · ${S.role === 'owner' ? 'Owner' : 'Social media manager'}</b>`;
+  const V = { dashboard: viewDash, requests: viewRequests, create: viewCreate, events: viewEvents, menu: viewMenu, digest: viewDigest }[ui.view] || viewDash;
+  if (ui.view === 'requests' && !isOwner()) { ui.view = 'dashboard'; return render(); }
+  V();
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; if (b.dataset.nav === 'logout') logout(); else go(b.dataset.nav); });
+const crumbs = (...p) => { $('#crumbs').innerHTML = p.map((x, i) => i < p.length - 1 ? `<a href="#" data-crumb="${x[1]}" style="color:#6B5E52">${esc(x[0])}</a>` : `<span style="color:#1C1714">${esc(x[0])}</span>`).join(' &#160;/&#160; '); };
+$('#crumbs').addEventListener('click', e => { const a = e.target.closest('[data-crumb]'); if (a) { e.preventDefault(); go(a.dataset.crumb); } });
+const view = h => { $('#view').innerHTML = h; };
+
+/* ================= log out ================= */
+function logout(){
+  const finish = () => { closeDialog(); const first = S.first; setSession(null); ui.dirty = null; auth.view = 'login'; auth.email = ''; auth.note = msg('info', 'You’ve been logged out.', [`Your changes were saved. See you next time, ${esc(first)}.`]); renderAuth(); };
+  if (!ui.dirty) { dialog(`<h2 id="dlg-h">Log out?</h2><p class="p">You’ll return to the staff login page.</p><div class="row"><button class="btn" id="lo-yes">Log out</button><button class="btn line" id="lo-no">Cancel</button></div>`); $('#lo-yes').onclick = finish; $('#lo-no').onclick = closeDialog; return; }
+  const ask = (err) => {
+    dialog(`<h2 id="dlg-h">Log out?</h2>${err ? msg('err', 'Your changes couldn’t be saved.', ['We couldn’t reach the server.']) + `<p class="p">Try saving again, or log out without saving. If you log out now, your changes to ${esc(ui.dirty.what)} will be lost.</p><div class="row"><button class="btn" id="lo-retry">Try again</button><button class="btn line" id="lo-nosave">Log out without saving</button></div>` : `<p class="p">You have unsaved changes to <b>${esc(ui.dirty.what)}</b>. We’ll save them before logging you out.</p><div class="row"><button class="btn" id="lo-save">Save &amp; log out</button><button class="btn line" id="lo-cancel">Cancel</button></div>`}`);
+    const trySave = () => { if ($('#fail-save').checked) { ask(true); return; } if (ui.dirty.save(true)) finish(); else closeDialog(); };
+    if (err) { $('#lo-retry').onclick = trySave; $('#lo-nosave').onclick = () => { ui.dirty = null; finish(); }; }
+    else { $('#lo-save').onclick = trySave; $('#lo-cancel').onclick = closeDialog; }
+  };
+  ask(false);
+}
+
+/* ================= dashboard ================= */
+function viewDash(){
+  crumbs(['Staff', 'dashboard']);
+  const up = D.events.filter(e => e.status !== 'Canceled' && e.date >= todayIso()).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 5);
+  const hr = now().getHours(); const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  const stat = (l, n, s, go_, cta) => `<div class="card" style="padding:20px 22px;display:flex;flex-direction:column;gap:6px"><span class="lbl">${l}</span><span style="font-size:48px;line-height:1">${n}</span><span style="font-size:16px;color:#4A3F36">${s}</span><button class="link" style="align-self:flex-start" data-goto="${go_}">${cta} →</button></div>`;
+  const menuOff = D.menu.filter(m => m.status === 'Unavailable').length, drafts = D.menu.filter(m => m.status === 'Draft').length;
+  const d = now(); const last = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  view(`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>${greet}, <i>${esc(S.first)}.</i></h1><p class="p" style="margin-top:8px">${longDate(todayIso())} · here’s what needs you today.</p></div><div class="row">${isOwner() ? '<button class="btn" data-goto="requests">Review requests</button>' : ''}<button class="btn line" data-goto="menu" data-new="1">Add menu item</button></div></div>
+  <div class="g4" style="margin-top:28px">${isOwner() ? stat('Pending requests', D.pending.length, D.pending.length ? 'Waiting for your review' : 'All caught up', 'requests', 'Review') + stat('Approved, not created', D.approved.length, 'Ready to become events', 'requests" data-tab="approved', 'Create events') : stat('Upcoming events', up.length, 'On the public calendar', 'events', 'View events') + stat('Drafts', drafts, 'Dishes not yet published', 'menu', 'Finish drafts')}${stat('Menu items', D.menu.length, `${menuOff} unavailable · ${drafts} draft`, 'menu', 'Manage menu')}${stat('Email subscribers', D.subscribers, `Next digest ${MON[last.getMonth()].slice(0, 3)} ${last.getDate()}, 12 PM`, 'digest', 'Preview digest')}</div>
+  <div class="split" style="grid-template-columns:minmax(0,7fr) minmax(0,5fr)">${card(`<div class="row" style="justify-content:space-between"><h2>Coming up</h2><button class="link" data-goto="events">All events →</button></div>${up.length ? up.map(e => `<div style="display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #DCD2C2;margin-top:8px"><span style="font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#9E2A2B">${shortDate(e.date).slice(0, -6)}</span><span><span style="font-size:18px">${esc(e.name)}</span><small style="display:block;font-size:15px;color:#6B5E52">${span(e.start, e.end)}${e.rsvp ? ' · ' + e.rsvps.reduce((a, r) => a + r.c, 0) + ' RSVPs' : ''}</small></span><span class="tag${e.type === 'Private event' ? ' off' : ''}">${esc(e.type)}</span></div>`).join('') : '<p class="p" style="margin-top:12px">No upcoming events.</p>'}`)}${card(`<h2>Recent activity</h2>${D.log.slice(0, 6).map(l => `<p style="margin:0;padding:11px 0;border-top:1px solid #DCD2C2;font-size:16px;line-height:1.45;margin-top:6px">${esc(l.t)}<small style="display:block;font-size:14px;color:#6B5E52">${stampText(l.at)}</small></p>`).join('')}`)}</div>`);
+}
+$('#view').addEventListener('click', e => { const b = e.target.closest('[data-goto]'); if (!b) return; const t = b.dataset.goto; go(t, { tab: b.dataset.tab || 'pending', sub: null, filter: null, ...(b.dataset.new ? {} : {}) }); if (b.dataset.new) openItemForm(null); });
+
+/* ================= Approve Event Request ================= */
+function viewRequests(){
+  crumbs(['Staff', 'dashboard'], ['Event requests', 'requests'], [ui.tab === 'approved' ? 'Approved' : 'Pending', 'requests']);
+  if (ui.sub && ui.sub.type === 'detail') return reqDetail();
+  if (ui.sub && ui.sub.type === 'approved') return reqApprovedDone();
+  if (ui.sub && ui.sub.type === 'passed') return reqPassed();
+  const tabs = `<div class="tabs" role="tablist"><button role="tab" aria-selected="${ui.tab === 'pending'}" data-tab="pending">Pending (${D.pending.length})</button><button role="tab" aria-selected="${ui.tab === 'approved'}" data-tab="approved">Approved (${D.approved.length})</button></div>`;
+  const head = `<h1>Event requests</h1><p class="p" style="margin-top:8px">${ui.tab === 'pending' ? 'Pending requests from the website. Review each one before approving it.' : 'Approved requests are ready to become events on the public calendar.'}</p>`;
+  if (ui.tab === 'approved') {
+    view(head + tabs + `<div style="margin-top:22px">${card(D.approved.length ? `<div class="scroll"><table><thead><tr><th>Event / host</th><th>Type</th><th>Date</th><th>Time</th><th class="num">Guests</th><th>Status</th><th></th></tr></thead><tbody>${D.approved.map(r => `<tr><td>${esc(r.ev)}<small>${esc(r.host)}${r.org ? ' · ' + esc(r.org) : ''}</small></td><td>${esc(r.type)}</td><td style="white-space:nowrap">${shortDate(r.date)}</td><td style="white-space:nowrap">${span(r.start, r.end)}</td><td class="num">${r.guests}</td><td><span class="tag teal">Approved</span></td><td class="ctr"><button class="btn sm" data-create="${r.id}">Create event</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="p">No approved requests waiting. Approve a pending request first.</p>')}</div>`);
+    return;
+  }
+  const f = ui.filter || {};
+  let rows = D.pending;
+  if (ui.filter) rows = rows.filter(r => (!f.from || r.date >= f.from) && (!f.to || r.date <= f.to) && (!f.t1 || r.start >= f.t1) && (!f.t2 || r.start <= f.t2));
+  const filt = `<form id="rf" class="filter" novalidate><span class="lbl" style="align-self:center">Filter</span>${fld('f-from', 'From date', f.from || '', { type: 'date' })}${fld('f-to', 'To date', f.to || '', { type: 'date' })}${fld('f-t1', 'From time', f.t1 || '', { type: 'time' })}${fld('f-t2', 'To time', f.t2 || '', { type: 'time' })}<button class="btn" type="submit">Apply filter</button>${ui.filter ? '<button type="button" class="link" id="f-clear" style="min-height:46px">Clear filter</button>' : ''}</form>`;
+  let list;
+  if (!D.pending.length) list = card('<p class="p">No pending requests right now.</p>');
+  else if (!rows.length) list = card(`<div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:16px 0"><p style="margin:0;font-size:26px;font-style:italic">No pending requests match this filter.</p><p class="p">Clear the filter to see all ${D.pending.length} pending requests.</p><button class="btn" id="f-all">Show all pending requests</button></div>`);
+  else list = (ui.filter ? `<p style="margin:0 0 14px;font-size:18px">Showing <b>${rows.length} of ${D.pending.length}</b> pending requests.</p>` : '') + card(`<div class="scroll"><table><thead><tr><th>Event / host</th><th>Date</th><th>Time</th><th class="num">Guests</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.ev)}<small>${esc(r.host)}${r.org ? ' · ' + esc(r.org) : ''}</small></td><td style="white-space:nowrap">${shortDate(r.date)}</td><td style="white-space:nowrap">${span(r.start, r.end)}</td><td class="num">${r.guests}</td><td style="white-space:nowrap">${MON[parse(r.sub.split(' ')[0]).getMonth()].slice(0, 3)} ${parse(r.sub.split(' ')[0]).getDate()}</td><td>${r.reply ? '<span class="tag teal">Host replied</span>' : r.qs ? '<span class="tag off">Asked host</span>' : '<span class="tag pend">Pending</span>'}</td><td class="ctr"><button class="btn sm" data-review="${r.id}">Review</button></td></tr>`).join('')}</tbody></table></div>`);
+  view(head + tabs + filt + `<div style="margin-top:22px">${list}</div>`);
+  $('#rf').onsubmit = e => { e.preventDefault(); const nf = { from: v('f-from'), to: v('f-to'), t1: v('f-t1'), t2: v('f-t2') }; ui.filter = Object.values(nf).some(Boolean) ? nf : null; render(); };
+  const c = $('#f-clear') || $('#f-all'); if (c) c.onclick = () => { ui.filter = null; render(); };
+  if ($('#f-all') && $('#f-clear')) $('#f-all').onclick = () => { ui.filter = null; render(); };
+}
+const reqRows = r => [['Host', esc(r.host) + (r.org ? ' (' + esc(r.org) + ')' : '')], ['Contact', esc(r.email) + ' · ' + esc(r.phone)], ['Event name', esc(r.ev)], ['Event type', esc(r.type)], ['Date', longDate(r.date)], ['Start – end time', span(r.start, r.end)], ['Expected guests', r.guests], ['Description', esc(r.desc)], ['Special requests', esc(r.special || '—')]];
+function reqDetail(){
+  const r = D.pending.find(x => x.id === ui.sub.id); if (!r) { ui.sub = null; return render(); }
+  crumbs(['Staff', 'dashboard'], ['Event requests', 'requests'], [r.ev, 'requests']);
+  const q = ui.sub.asking;
+  const decide = q ? `<form id="qf" class="aside" style="background:#FBF7EF;border:2px solid #1C1714" novalidate><h2>Questions for ${esc(r.host.split(' ')[0])}</h2><p style="margin:0;font-size:16px;line-height:1.55;color:#4A3F36">We’ll email these with a link where ${esc(r.host.split(' ')[0])} can answer. The request stays Pending.</p>${fld('q-note', 'Note to host', `Hi ${r.host.split(' ')[0]}, thanks for thinking of Uma’s! A quick question before I approve this.`, { area: 1 })}${fld('q-1', 'Question 1', '', { area: 1, req: 1, err: ui.sub.qerr })}${fld('q-2', 'Question 2 (optional)', '', { area: 1 })}<div class="row"><button class="btn" type="submit">Send questions</button><button class="btn line" type="button" id="q-cancel">Cancel</button></div></form>`
+    : `<aside class="aside"><h2>Your decision</h2><p style="margin:0;font-size:16px;line-height:1.6;color:#4A3F36">Approving emails ${esc(r.host.split(' ')[0])} and moves the request to Approved, ready to become an event.</p><button class="btn" id="approve" style="width:100%">Approve request</button><button class="btn line" id="ask" style="width:100%">Request more info</button></aside>`;
+  const qa = r.qs ? `<div style="margin-top:22px;border:1px solid ${r.reply ? '#2F6B66' : '#CDBFA8'};background:${r.reply ? '#EEF4F2' : '#FBF7EF'};padding:20px 24px;display:flex;flex-direction:column;gap:10px"><p style="margin:0;font-size:21px;font-style:italic">${r.reply ? esc(r.host.split(' ')[0]) + ' answered your questions' : 'Waiting for ' + esc(r.host.split(' ')[0]) + ' to answer'}</p>${r.qs.map((qq, i) => `<p style="margin:0;font-size:17px;line-height:1.55"><span style="color:#6B5E52">Q${i + 1}. ${esc(qq)}</span>${r.reply ? '<br>' + esc(r.reply[i] || '') : ''}</p>`).join('')}${r.reply ? '' : '<button class="btn line sm" id="sim-reply" style="align-self:flex-start">Demo: show the host’s reply</button>'}</div>` : '';
+  view(`<div class="row"><h1>${esc(r.ev)}</h1><span class="tag pend">Pending</span>${r.reply ? '<span class="tag teal">Host replied</span>' : ''}</div><div style="margin-top:10px"><button class="link" data-goto="requests">← Pending requests</button></div>${qa}<div class="split">${card(dl(reqRows(r).concat([['Submitted', stampText(r.sub)]])))}${decide}</div>`);
+  if (q) {
+    $('#qf').onsubmit = e => { e.preventDefault(); const qs = [v('q-1'), v('q-2')].filter(Boolean); if (!qs.length) { ui.sub.qerr = 'Please enter at least one question.'; render(); return; } r.qs = qs; r.reply = null; log(`Asked ${r.host} for more information about ${r.ev}`); save(); ui.sub = { type: 'detail', id: r.id }; render(); dialog(`<h2 id="dlg-h">Questions sent</h2><p class="p">We emailed your questions to ${esc(r.email)}. You’ll see ${esc(r.host.split(' ')[0])}’s answers on this request when they reply.</p><button class="btn" id="dlg-ok" style="align-self:flex-start">OK</button>`); $('#dlg-ok').onclick = closeDialog; };
+    $('#q-cancel').onclick = () => { ui.sub = { type: 'detail', id: r.id }; render(); };
+  } else {
+    $('#ask').onclick = () => { ui.sub = { type: 'detail', id: r.id, asking: 1 }; render(); };
+    $('#approve').onclick = () => {
+      if (r.date < todayIso()) { D.pending = D.pending.filter(x => x !== r); log(`Discarded ${r.ev}: the date had passed`); save(); ui.sub = { type: 'passed', r }; render(); return; }
+      D.pending = D.pending.filter(x => x !== r); r.status = 'Approved'; D.approved.push(r); log(`Approved ${r.ev}`); save(); ui.sub = { type: 'approved', r }; render();
+    };
+  }
+  const sim = $('#sim-reply'); if (sim) sim.onclick = () => { r.reply = r.qs.map((_, i) => i === 0 ? 'Yes, that works. Just for a short welcome at the start.' : 'About eight, and one guest is also gluten-free.'); r.special = (r.special ? r.special + ' ' : '') + '(Host reply: ' + r.reply.join(' ') + ')'; log(`${r.host} answered your questions about ${r.ev}`); save(); render(); };
+}
+function reqApprovedDone(){
+  const r = ui.sub.r;
+  view(`<div role="status" style="max-width:820px">${card(`<div style="display:flex;flex-direction:column;gap:16px">${OK}<h1>${esc(r.ev)} <i>is approved.</i></h1><div class="row"><span class="lbl">Status</span><span class="tag off"><s>Pending</s></span><span aria-hidden="true">→</span><span class="tag teal">Approved</span></div><p style="margin:0;font-size:19px;line-height:1.7">${longDate(r.date)} · ${span(r.start, r.end)}<br>${r.guests} guests · host ${esc(r.host)}</p><p class="p">We emailed ${esc(r.email)} to let them know. The request is now in Approved, ready for you to create the event.</p><div class="row"><button class="btn" data-create="${r.id}">Create event now</button><button class="btn line" id="see-email">See the email</button><button class="btn line" data-goto="requests">Back to pending requests</button></div></div>`)}</div>`);
+  $('#see-email').onclick = () => dialog(emailHtml('Your event request at Uma’s is approved', r.email, `<p class="eyebrow">Good news</p><h2 style="font-style:normal;font-size:30px">Your request is <i>approved,</i> ${esc(r.host.split(' ')[0])}.</h2><p class="p">Conrad has approved your event at Uma’s. We’ll set up the room and send a final confirmation once it’s on our calendar.</p>${dl([['Event', esc(r.ev)], ['Date', longDate(r.date)], ['Time', span(r.start, r.end)], ['Guests', r.guests]])}<p class="p">Questions? Just reply to this email or call (805) 439-0534.</p>`));
+}
+function reqPassed(){
+  const r = ui.sub.r;
+  view(`<div class="row"><h1>${esc(r.ev)}</h1><span class="tag off">Discarded</span></div><div style="margin-top:22px">${msg('err', `${longDate(r.date)} has already passed.`, ['This request can’t be approved, so it has been discarded and removed from Pending.'])}</div><div class="split"><div style="opacity:.7">${card(dl(reqRows(r), ['Date']))}</div><div></div></div><div style="margin-top:22px"><button class="btn" data-goto="requests">Back to pending requests</button></div>`);
+}
+$('#view').addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t && t.getAttribute('role') === 'tab') { ui.tab = t.dataset.tab; ui.filter = null; render(); return; }
+  const rv = e.target.closest('[data-review]'); if (rv) { ui.sub = { type: 'detail', id: rv.dataset.review }; render(); window.scrollTo(0, 0); return; }
+  const cr = e.target.closest('[data-create]'); if (cr) { ui.cstate = null; ui.created = null; ui.discarded = null; go('create', { id: cr.dataset.create }); }
+});
+function emailHtml(subject, to, inner){
+  return `<div style="font-family:Arial,sans-serif;font-size:14px;color:#5F5A52;border-bottom:1px solid #E2DBCF;padding-bottom:10px"><b style="color:#1C1714;font-size:17px;font-weight:400">${esc(subject)}</b><br>From Uma’s SLO &lt;hello@umasslo.com&gt; · To ${esc(to)}</div><img src="images/logo2.png" alt="Uma's" style="width:150px;align-self:center"><div class="band"></div>${inner}<button class="btn" data-closedlg style="align-self:flex-start">Close</button>`;
+}
+
+/* ================= Create Event ================= */
+function viewCreate(){
+  const r = D.approved.find(x => x.id === ui.id) || (ui.created && ui.created.r);
+  crumbs(['Staff', 'dashboard'], ['Event requests', 'requests'], ['Approved', 'requests'], [r ? r.ev : 'Create event', 'create']);
+  if (ui.created) return createdView();
+  if (ui.discarded) return discardedView();
+  if (!r) { go('requests', { tab: 'approved' }, true); return; }
+  const st = ui.cstate || (ui.cstate = { mode: null, note: '', pub: '', banner: '' });
+  const rows = reqRows(r).concat(r.staffNote ? [['Staff note', esc(r.staffNote)]] : []).concat(r.publicNote ? [['Public note', esc(r.publicNote)]] : []);
+  let side = `<aside class="aside"><h2>Before you create</h2><p style="margin:0;font-size:16px;line-height:1.6;color:#4A3F36">The system checks that the date hasn’t passed and doesn’t overlap another event. Nothing goes on the public calendar until you select Create event.</p></aside>`;
+  if (st.mode === 'info') side = `<form id="cf-info" class="aside" style="background:#FBF7EF;border:2px solid #1C1714" novalidate><h2>Additional information</h2><p style="margin:0;font-size:16px;line-height:1.55;color:#4A3F36">Staff notes stay private; the public note shows on the calendar.</p>${fld('c-note', 'Note for staff', r.staffNote || '', { area: 1, ph: 'Room setup, timing, who is bringing what…' })}${fld('c-pub', 'Public note (optional)', r.publicNote || 'Private event — the dining room stays open as usual.', { area: 1 })}<div class="row"><button class="btn" type="submit">Save &amp; continue</button><button class="btn line" type="button" id="c-x">Cancel</button></div></form>`;
+  if (st.mode === 'date') side = `<form id="cf-date" class="aside" style="background:#FBF7EF;border:2px solid #1C1714" novalidate><h2>Edit date &amp; time</h2>${fld('c-date', 'Date', r.date, { type: 'date', req: 1, err: st.derr })}<div class="g2">${fld('c-start', 'Start', r.start, { type: 'time', req: 1 })}${fld('c-end', 'End', r.end, { type: 'time', req: 1, err: st.terr })}</div><p style="margin:0;font-size:15px;line-height:1.55;color:#4A3F36">The new time is checked against events on the calendar before anything is saved.</p><div class="row"><button class="btn" type="submit">Save &amp; check</button><button class="btn line" type="button" id="c-x">Cancel</button></div></form>`;
+  const checking = st.checking;
+  view(`<div class="row"><h1>${esc(r.ev)}</h1><span class="tag teal">Approved</span></div><div style="margin-top:10px"><button class="link" data-goto="requests" data-tab="approved">← Approved requests</button></div>${st.banner ? `<div style="margin-top:22px">${st.banner}</div>` : ''}${checking ? `<div style="margin-top:22px"><div class="msg" role="status"><span class="spin" aria-hidden="true"></span><div><p class="t">Checking the date and time…</p><p>${r.date >= todayIso() ? '✓' : '○'} &#160;${longDate(r.date)}${r.date >= todayIso() ? ' is in the future.' : ''}</p><p>○ &#160;Looking for overlapping events, ${span(r.start, r.end)}…</p></div></div></div>` : ''}<div class="split"><div>${card(dl(rows, st.hl || []) + `<div class="row" style="margin-top:24px"><button class="btn" id="c-create" ${checking ? 'disabled' : ''}>${checking ? 'Creating…' : 'Create event'}</button><button class="btn line" id="c-info-btn">+ Add information</button><button class="btn line" id="c-date-btn">Edit date &amp; time</button><button class="link" data-goto="requests" data-tab="approved" style="margin-left:6px;color:#1C1714">Cancel</button></div>`)}</div>${side}</div>`);
+  $('#c-create').onclick = () => runCheck(r);
+  $('#c-info-btn').onclick = () => { st.mode = 'info'; render(); };
+  $('#c-date-btn').onclick = () => { st.mode = 'date'; st.derr = st.terr = ''; render(); };
+  const x = $('#c-x'); if (x) x.onclick = () => { st.mode = null; render(); };
+  const fi = $('#cf-info'); if (fi) fi.onsubmit = e => { e.preventDefault(); r.staffNote = v('c-note'); r.publicNote = v('c-pub'); save(); st.mode = null; runCheck(r); };
+  const fdt = $('#cf-date'); if (fdt) fdt.onsubmit = e => {
+    e.preventDefault(); st.derr = !v('c-date') ? 'Please choose a date.' : ''; st.terr = (!v('c-start') || !v('c-end')) ? 'Please enter a start and end time.' : v('c-end') <= v('c-start') ? 'The end must be after the start.' : '';
+    if (st.derr || st.terr) { render(); return; }
+    r.date = v('c-date'); r.start = v('c-start'); r.end = v('c-end'); save(); st.mode = null; st.hl = ['Date', 'Start – end time']; runCheck(r);
+  };
+}
+function runCheck(r){
+  const st = ui.cstate; st.checking = true; st.banner = ''; render();
+  setTimeout(() => {
+    st.checking = false;
+    if (r.date < todayIso()) { D.approved = D.approved.filter(x => x !== r); log(`Discarded ${r.ev}: the date had passed`); save(); ui.discarded = r; render(); return; }
+    const c = overlaps(r.date, r.start, r.end);
+    if (c) { st.banner = msg('err', 'This time overlaps another event.', [`<b>${esc(c.name)}</b> · ${longDate(c.date)} · ${span(c.start, c.end)}`, 'The request stays approved and no event was created. Change the date or time to continue.']); st.hl = ['Date', 'Start – end time']; render(); return; }
+    const ev = { id: 'e' + Date.now(), name: 'Private event', fullName: r.ev, type: 'Private event', date: r.date, start: r.start, end: r.end, desc: r.publicNote || 'Private event — the dining room stays open as usual.', status: 'Scheduled', rsvp: false, rsvps: [], host: r.host, guests: r.guests, staffNote: r.staffNote || '' };
+    D.events.push(ev); D.approved = D.approved.filter(x => x !== r); log(`Created ${r.ev} on the calendar`); save(); ui.created = { r, ev }; render();
+  }, 1200);
+}
+function createdView(){
+  const { r } = ui.created;
+  view(`<div role="status" style="max-width:820px">${card(`<div style="display:flex;flex-direction:column;gap:16px">${OK}<h1>${esc(r.ev)} <i>is on the calendar.</i></h1><p style="margin:0;font-size:19px;line-height:1.7">${longDate(r.date)}<br>${span(r.start, r.end)}<br>${r.guests} guests · host ${esc(r.host)}</p><p class="p">It shows on the public calendar as <b>Private event</b>. The request is now marked as an event.</p><div class="row"><button class="btn" data-goto="events">View in events</button><button class="btn line" data-goto="requests" data-tab="approved">Back to approved requests</button></div></div>`)}</div>`);
+  ui.created = null; ui.cstate = null;
+}
+function discardedView(){
+  const r = ui.discarded;
+  view(`<div class="row"><h1>${esc(r.ev)}</h1><span class="tag off">Discarded</span></div><div style="margin-top:22px">${msg('err', `${longDate(r.date)} has already passed.`, ['This event can’t be created, so the request has been discarded.'])}</div><div class="split"><div style="opacity:.7">${card(dl(reqRows(r).slice(0, 7), ['Date']))}</div><div></div></div><div style="margin-top:22px"><button class="btn" data-goto="requests" data-tab="approved">Back to approved requests</button></div>`);
+  ui.discarded = null; ui.cstate = null;
+}
+
+/* ================= Edit Event + Send Cancellation Notice ================= */
+function viewEvents(){
+  crumbs(['Staff', 'dashboard'], ['Events & calendar', 'events']);
+  if (ui.sub && ui.sub.type === 'edit') return eventEdit();
+  if (ui.sub && ui.sub.type === 'done') return eventDone();
+  const q = ui.evQ;
+  const list = D.events.filter(e => (!q.q || (e.name + ' ' + (e.fullName || '')).toLowerCase().includes(q.q.toLowerCase())) && (!q.from || e.date >= q.from) && (!q.to || e.date <= q.to) && (!q.type || e.type === q.type)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  view(`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Events &amp; calendar</h1><p class="p" style="margin-top:8px">Find an event to change its details, time or status.</p></div><button class="btn line" data-goto="digest">Preview monthly digest</button></div>
+  <form id="ef" class="filter" novalidate><div class="fd" style="width:260px"><label for="es-q">Event name</label><input id="es-q" value="${esc(q.q)}" placeholder="Search events"></div>${fld('es-from', 'From date', q.from, { type: 'date' })}${fld('es-to', 'To date', q.to, { type: 'date' })}<div class="fd" style="width:180px"><label for="es-type">Type</label><select id="es-type">${[['', 'All types'], ['Live music', 'Live music'], ['Wine night', 'Wine night'], ['Private event', 'Private event']].map(([a, b]) => `<option value="${a}"${a === q.type ? ' selected' : ''}>${b}</option>`).join('')}</select></div><button class="btn" type="submit">Search</button>${q.q || q.from || q.to || q.type ? '<button type="button" class="link" id="es-clear" style="min-height:46px">Clear</button>' : ''}</form>
+  <p style="margin:18px 0 14px;font-size:18px">${list.length} ${list.length === 1 ? 'event' : 'events'}${q.q ? ` match “${esc(q.q)}”` : ''}.</p>
+  ${card(list.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Event</th><th>Time</th><th>Type</th><th class="num">RSVPs</th><th>Status</th><th></th></tr></thead><tbody>${list.map(e => `<tr${e.status === 'Canceled' ? ' style="opacity:.6"' : ''}><td style="white-space:nowrap">${shortDate(e.date)}</td><td>${esc(e.fullName || e.name)}${e.fullName ? '<small>Shown publicly as Private event</small>' : ''}</td><td style="white-space:nowrap">${span(e.start, e.end)}</td><td>${esc(e.type)}</td><td class="num">${e.rsvp ? e.rsvps.reduce((a, r) => a + r.c, 0) : '—'}</td><td><span class="tag ${e.status === 'Canceled' ? 'red' : ''}">${e.status}</span></td><td class="ctr">${e.date < todayIso() ? '<span style="font-size:14px;color:#6B5E52">Past</span>' : `<button class="btn line sm" data-edit-ev="${e.id}">Edit</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="p">No events match your search.</p>')}`);
+  $('#ef').onsubmit = e => { e.preventDefault(); ui.evQ = { q: v('es-q'), from: v('es-from'), to: v('es-to'), type: v('es-type') }; render(); };
+  const c = $('#es-clear'); if (c) c.onclick = () => { ui.evQ = { q: '', from: '', to: '', type: '' }; render(); };
+}
+$('#view').addEventListener('click', e => { const b = e.target.closest('[data-edit-ev]'); if (!b) return; const ev = D.events.find(x => x.id === b.dataset.editEv); ui.sub = { type: 'edit', id: ev.id, f: { ...ev }, err: {}, banner: '' }; render(); window.scrollTo(0, 0); });
+function eventEdit(){
+  const ev = D.events.find(x => x.id === ui.sub.id), f = ui.sub.f, er = ui.sub.err || {};
+  crumbs(['Staff', 'dashboard'], ['Events & calendar', 'events'], [ev.fullName || ev.name, 'events']);
+  const rsvpCount = ev.rsvps.reduce((a, r) => a + r.c, 0);
+  view(`<div class="row"><h1>Edit event</h1><span class="tag ${ev.status === 'Canceled' ? 'red' : ''}">${ev.status}</span></div>${ui.sub.banner ? `<div style="margin-top:22px">${ui.sub.banner}</div>` : ''}<div class="split"><div>${card(`<form id="eef" novalidate style="display:flex;flex-direction:column;gap:16px"><div class="g2">${fld('ee-name', 'Event name', f.fullName || f.name, { req: 1, err: er.name })}${fld('ee-type', 'Type', f.type, { req: 1, opts: [['Live music', 'Live music'], ['Wine night', 'Wine night'], ['Private event', 'Private event']] })}</div><div class="g3">${fld('ee-date', 'Date', f.date, { type: 'date', req: 1, err: er.date })}${fld('ee-start', 'Start time', f.start, { type: 'time', req: 1, err: er.start })}${fld('ee-end', 'End time', f.end, { type: 'time', req: 1, err: er.end })}</div>${fld('ee-desc', 'Description (shown on the calendar)', f.desc, { area: 1, req: 1, err: er.desc })}<div class="g2"><div class="fd"><span class="l">Status</span><div class="seg" role="group" aria-label="Status"><button type="button" data-status="Scheduled" aria-pressed="${f.status === 'Scheduled'}">Scheduled</button><button type="button" data-status="Canceled" aria-pressed="${f.status === 'Canceled'}">Canceled</button></div><span class="h">Setting an event to Canceled emails everyone who RSVP’d.</span></div><div style="padding-top:28px"><label class="check"><input type="checkbox" id="ee-rsvp" ${f.rsvp ? 'checked' : ''}> Open for RSVP <span style="font-size:15px;color:#6B5E52">· ${rsvpCount} so far</span></label></div></div><div class="row"><button class="btn" type="submit">Save</button><button class="btn line" type="button" id="ee-cancel">Cancel</button></div></form>`)}</div><aside class="aside"><h2>Currently on the calendar</h2>${dl([['Date', shortDate(ev.date)], ['Time', span(ev.start, ev.end)], ['RSVPs', rsvpCount + ' people'], ['Status', ev.status]])}</aside></div>`);
+  const grab = () => { f[ev.fullName ? 'fullName' : 'name'] = v('ee-name'); f.type = v('ee-type'); f.date = v('ee-date'); f.start = v('ee-start'); f.end = v('ee-end'); f.desc = v('ee-desc'); f.rsvp = $('#ee-rsvp').checked; };
+  const markDirty = () => { grab(); ui.dirty = { what: ev.fullName || ev.name, label: `You changed ${ev.fullName || ev.name}`, save: () => saveEvent(true) }; };
+  $('#eef').addEventListener('input', markDirty);
+  document.querySelectorAll('[data-status]').forEach(b => b.onclick = () => { grab(); f.status = b.dataset.status; markDirty(); render(); });
+  $('#eef').onsubmit = e => { e.preventDefault(); grab(); saveEvent(false); };
+  $('#ee-cancel').onclick = () => { ui.dirty = null; ui.sub = { type: 'done', kind: 'canceled', ev }; render(); };
+}
+function saveEvent(quiet){
+  const ev = D.events.find(x => x.id === ui.sub.id), f = ui.sub.f, er = {};
+  if (!(f.fullName || f.name)) er.name = 'Please enter the event name.';
+  if (!f.date) er.date = 'Please choose a date.'; if (!f.start) er.start = 'Please enter a start time.'; if (!f.end) er.end = 'Please enter an end time.';
+  if (!er.start && !er.end && f.end <= f.start) er.end = 'The end must be after the start.';
+  if (!f.desc) er.desc = 'Please add a short description.';
+  ui.sub.err = er;
+  if (Object.keys(er).length) { ui.sub.banner = msg('err', 'Please complete the highlighted fields.'); if (!quiet) render(); else { ui.dirty = null; render(); } return false; }
+  if (f.status !== 'Canceled') {
+    const c = overlaps(f.date, f.start, f.end, ev.id);
+    if (c) { ui.sub.banner = msg('err', 'That time conflicts with another event.', [`<b>${esc(c.fullName || c.name)}</b> · ${longDate(c.date)} · ${span(c.start, c.end)}`, 'Please choose a different date or time. Nothing has been saved yet.']); ui.sub.err = { date: 'Conflicts with ' + esc(c.fullName || c.name) + '.', start: ' ', end: ' ' }; if (quiet) ui.dirty = null; render(); return false; }
+  }
+  if (f.status === 'Canceled' && ev.status !== 'Canceled') { confirmCancel(ev, f); return false; }
+  const before = { date: ev.date, start: ev.start, end: ev.end };
+  Object.assign(ev, f); ui.dirty = null; log(`Updated ${ev.fullName || ev.name} (${shortDate(ev.date)})`); save();
+  ui.sub = { type: 'done', kind: 'updated', ev, before }; if (!quiet) render(); return true;
+}
+function confirmCancel(ev, f){
+  const n = ev.rsvps.length, people = ev.rsvps.reduce((a, r) => a + r.c, 0);
+  dialog(`<h2 id="dlg-h">Cancel this event?</h2><p class="p"><b>${esc(ev.fullName || ev.name)}</b> on ${longDate(ev.date)}, ${span(ev.start, ev.end)} will be marked <b>Canceled</b> and taken off the public calendar.</p>${n ? msg('warn', `${n} ${n === 1 ? 'guest' : 'guests'} RSVP’d (${people} people).`, ['We’ll email each of them a cancellation notice.']) : msg('info', 'No one has RSVP’d to this event.', ['No cancellation notice will be sent.'])}${n ? fld('cx-note', 'Note to guests (optional)', '', { area: 1, ph: 'A short apology or what to look forward to instead' }) : ''}<div class="row"><button class="btn" id="cx-yes">Cancel event${n ? ' &amp; notify guests' : ''}</button><button class="btn line" id="cx-no">Keep event</button></div>`);
+  $('#cx-no').onclick = () => { f.status = 'Scheduled'; closeDialog(); render(); };
+  $('#cx-yes').onclick = () => { const note = v('cx-note'); closeDialog(); Object.assign(ev, f, { status: 'Canceled' }); ui.dirty = null; log(`Canceled ${ev.fullName || ev.name}${n ? ` and emailed ${n} ${n === 1 ? 'guest' : 'guests'}` : ''}`); save(); ui.sub = { type: 'done', kind: 'cancelledEvent', ev, note, n }; render(); };
+}
+function eventDone(){
+  const s = ui.sub, ev = s.ev;
+  let body;
+  if (s.kind === 'canceled') body = `<div class="row"><h1>${esc(ev.fullName || ev.name)}</h1><span class="tag">${ev.status}</span></div><div style="margin-top:22px">${msg('err', 'Your edits were not saved.', ['The event still shows its original details on the calendar.'])}</div><div style="max-width:860px;margin-top:22px">${card(dl([['Event', esc(ev.fullName || ev.name)], ['Type', esc(ev.type)], ['Date', longDate(ev.date)], ['Time', span(ev.start, ev.end)], ['Description', esc(ev.desc)], ['RSVP', ev.rsvp ? 'Open · ' + ev.rsvps.reduce((a, r) => a + r.c, 0) + ' people' : 'Closed']]) + `<div class="row" style="margin-top:22px"><button class="btn" data-edit-ev="${ev.id}">Edit again</button><button class="btn line" data-goto="events">Back to events</button></div>`)}</div>`;
+  else if (s.kind === 'updated') { const moved = s.before.date !== ev.date || s.before.start !== ev.start || s.before.end !== ev.end; body = `<div role="status" style="max-width:860px">${card(`<div style="display:flex;flex-direction:column;gap:16px">${OK}<h1>${esc(ev.fullName || ev.name)} <i>is updated.</i></h1><p style="margin:0;font-size:19px;line-height:1.7">${longDate(ev.date)}<br>${moved ? `<s style="color:#8C7B68">${shortDate(s.before.date)} · ${span(s.before.start, s.before.end)}</s> &#160;→&#160; <b>${span(ev.start, ev.end)}</b>` : span(ev.start, ev.end)}</p><p class="p">The public calendar shows the new details now.</p><div class="row"><button class="btn" data-goto="events">Back to events</button></div></div>`)}</div>`; }
+  else body = `<div role="status" style="max-width:860px">${card(`<div style="display:flex;flex-direction:column;gap:16px">${OK}<h1>${esc(ev.fullName || ev.name)} <i>is canceled.</i></h1><p class="p">It’s off the public calendar. ${s.n ? `We sent a cancellation notice to the ${s.n} ${s.n === 1 ? 'guest' : 'guests'} who RSVP’d.` : 'No one had RSVP’d, so no notice was sent.'}</p><div class="row">${s.n ? '<button class="btn" id="see-cx">See the cancellation email</button>' : ''}<button class="btn line" data-goto="events">Back to events</button></div></div>`)}</div>`;
+  view(body);
+  const sc = $('#see-cx'); if (sc) sc.onclick = () => { const g = ev.rsvps[0]; dialog(emailHtml(`Canceled: ${ev.fullName || ev.name} on ${DOW[parse(ev.date).getDay()]}, ${MON[parse(ev.date).getMonth()]} ${parse(ev.date).getDate()}`, g.e + (ev.rsvps.length > 1 ? ` and ${ev.rsvps.length - 1} more` : ''), `<p class="eyebrow">Event canceled</p><h2 style="font-style:normal;font-size:30px">We’re sorry, <i>this event is canceled.</i></h2><p class="p">Hi ${esc(g.n.split(' ')[0])}, you RSVP’d for the event below. Unfortunately we’ve had to cancel it.</p>${dl([['Event', `<s>${esc(ev.fullName || ev.name)}</s>`], ['Date', longDate(ev.date)], ['Time', span(ev.start, ev.end)], ['Your RSVP', g.c + ' people']])}${s.note ? `<p class="p"><i>“${esc(s.note)}”</i></p>` : ''}<p class="p">You don’t need to do anything; your RSVP has been removed. We hope to see you at another event soon.</p>`)); };
+}
+
+/* ================= Send Monthly Event Digest (preview) ================= */
+function viewDigest(){
+  crumbs(['Staff', 'dashboard'], ['Events & calendar', 'events'], ['Monthly digest', 'digest']);
+  const base = ui.digestMonth || (() => { const d = now(); return new Date(d.getFullYear(), d.getMonth() + 1, 1); })();
+  const y = base.getFullYear(), m = base.getMonth(), key = `${y}-${pad(m + 1)}-`;
+  const evs = D.events.filter(e => e.date.startsWith(key) && e.status !== 'Canceled').sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const sendDay = new Date(y, m, 0);
+  view(`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Monthly digest</h1><p class="p" style="margin-top:8px">The system sends this automatically at 12 PM on ${DOW[sendDay.getDay()]}, ${MON[sendDay.getMonth()]} ${sendDay.getDate()} to all ${D.subscribers} subscribers.</p></div><div class="row"><button class="btn line sm" id="dg-prev" aria-label="Previous month">‹</button><span style="font-size:20px;min-width:150px;text-align:center">${MON[m]} ${y}</span><button class="btn line sm" id="dg-next" aria-label="Next month">›</button></div></div>
+  <div style="max-width:700px;margin:26px auto 0;background:#fff;border:1px solid #CFC6B8"><div style="padding:16px 24px;border-bottom:1px solid #E2DBCF;font-family:Arial,sans-serif;font-size:14px;color:#5F5A52"><b style="display:block;color:#1C1714;font-size:18px;font-weight:400">${evs.length ? `Uma’s in ${MON[m]}: music, wine &amp; more` : `Uma’s in ${MON[m]}`}</b>From Uma’s SLO &lt;hello@umasslo.com&gt; · To Uma’s email list (${D.subscribers} subscribers)</div><div style="background:#F4EDE1;padding:26px"><div class="card"><div style="text-align:center;padding:22px"><img src="images/logo2.png" alt="Uma's" style="width:170px"></div><div class="band"></div><div class="in" style="display:flex;flex-direction:column;gap:16px"><p class="eyebrow">Monthly letter</p><h1 style="font-style:italic;font-size:38px">Upcoming ${MON[m]} Events at Uma’s</h1>${evs.length ? evs.map(e => `<div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid #DCD2C2"><span style="font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#9E2A2B">${DOW[parse(e.date).getDay()].slice(0, 3)}, ${MON[m].slice(0, 3)} ${parse(e.date).getDate()}</span><div><p style="margin:0;font-size:20px">${esc(e.name)}</p><p style="margin:2px 0 0;font-size:15px;color:#6B5E52">${span(e.start, e.end)}</p><p style="margin:6px 0 0;font-size:16px;line-height:1.5;color:#4A3F36">${esc(e.desc)}</p>${e.rsvp ? '<p style="margin:8px 0 0;font-size:15px;color:#2F6B66;font-style:italic"><span class="tag">RSVP</span> &#160;Guests can RSVP for this event</p>' : ''}</div></div>`).join('') : `<div style="background:#EBE1CF;padding:22px;text-align:center"><p style="margin:0;font-size:22px;font-style:italic">No events are scheduled yet.</p><p style="margin:6px 0 0;font-size:16px;color:#4A3F36">We’re planning ${MON[m]} now. Follow @umas_slocal for announcements.</p></div><p class="p">In the meantime, Happy Hour runs every weekday from 3:30 to 6:00 PM.</p>`}</div><div class="band"></div></div></div></div>`);
+  $('#dg-prev').onclick = () => { ui.digestMonth = new Date(y, m - 1, 1); render(); };
+  $('#dg-next').onclick = () => { ui.digestMonth = new Date(y, m + 1, 1); render(); };
+}
+
+/* ================= Create / Edit Menu Item ================= */
+const TAGS = ['Vegetarian', 'Vegan', 'Gluten-free', 'Spicy'];
+function viewMenu(){
+  crumbs(['Staff', 'dashboard'], ['Manage menu', 'menu']);
+  if (ui.form) return itemForm();
+  if (ui.sub && ui.sub.type === 'saved') return itemSaved();
+  const q = ui.menuQ.toLowerCase();
+  const list = D.menu.filter(m => (!q || m.title.toLowerCase().includes(q)) && (ui.menuCat === 'All' || m.cat === ui.menuCat));
+  view(`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Manage menu</h1><p class="p" style="margin-top:8px">Changes you publish show on the public menu right away.</p></div><button class="btn" id="m-add">+ Add menu item</button></div>
+  <form id="msf" class="row" style="margin-top:24px" novalidate><div class="fd" style="flex:1;max-width:520px"><label for="m-q" class="lbl" style="letter-spacing:.18em">Search dishes</label><input id="m-q" type="search" value="${esc(ui.menuQ)}" placeholder="Search by dish name"></div><button class="btn line" type="submit" style="align-self:flex-end">Search</button>${ui.menuQ ? '<button type="button" class="link" id="m-clear" style="align-self:flex-end;min-height:46px">Clear search</button>' : ''}</form>
+  <div class="row" style="margin-top:14px;gap:8px">${['All', ...CATS].map(c => `<button type="button" class="chip" aria-pressed="${ui.menuCat === c}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  ${ui.menuQ ? `<p style="margin:16px 0 0;font-size:18px">${list.length} ${list.length === 1 ? 'dish matches' : 'dishes match'} “${esc(ui.menuQ)}”.</p>` : ''}
+  <div style="margin-top:18px">${card(list.length ? `<div class="scroll"><table><thead><tr><th></th><th>Dish</th><th>Category</th><th class="num">Price</th><th>Status</th><th></th></tr></thead><tbody>${list.map(m => `<tr><td style="width:72px">${m.photos[0] ? `<img class="thumb" src="${esc(m.photos[0].src)}" alt="">` : '<div class="thumb ph"></div>'}</td><td style="font-size:18px">${esc(m.title)}</td><td>${esc(m.cat)}</td><td class="num">${m.price == null ? '—' : '$' + Number(m.price).toFixed(m.price % 1 ? 2 : 0)}</td><td><span class="tag ${m.status === 'Unavailable' ? 'red' : m.status === 'Draft' ? 'pend' : ''}">${m.status}</span></td><td class="ctr"><button class="btn line sm" data-edit-item="${m.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>` : `<p class="p">No dishes match. <button class="link" id="m-clear2">Clear the search</button></p>`)}</div>`);
+  $('#m-add').onclick = () => openItemForm(null);
+  $('#msf').onsubmit = e => { e.preventDefault(); ui.menuQ = v('m-q'); render(); };
+  ['m-clear', 'm-clear2'].forEach(id => { const b = $('#' + id); if (b) b.onclick = () => { ui.menuQ = ''; render(); }; });
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { ui.menuCat = b.dataset.cat; render(); });
+}
+$('#view').addEventListener('click', e => { const b = e.target.closest('[data-edit-item]'); if (b) openItemForm(b.dataset.editItem); });
+function openItemForm(id){
+  const m = id && D.menu.find(x => x.id === id);
+  ui.view = 'menu'; ui.sub = null;
+  ui.form = { id: id || null, f: m ? JSON.parse(JSON.stringify(m)) : { title: '', cat: '', price: '', desc: '', origin: '', think: '', tags: [], photos: [], status: 'Published' }, err: {}, banner: '', photoErr: '' };
+  if (m && m.price != null) ui.form.f.price = Number(m.price).toFixed(2);
+  render(); window.scrollTo(0, 0);
+}
+function itemForm(){
+  const F = ui.form, f = F.f, er = F.err, edit = !!F.id;
+  crumbs(['Staff', 'dashboard'], ['Manage menu', 'menu'], [edit ? f.title || 'Edit item' : 'Add menu item', 'menu']);
+  const photos = f.photos.map((p, i) => `<div class="photo">${p.src ? `<img src="${esc(p.src)}" alt="${esc(f.title)}">` : '<div class="ph"></div>'}${p.isNew ? '<span class="tag">New</span>' : ''}<button type="button" data-rm="${i}">Remove</button><p>${esc(p.name)}${p.isNew ? ' · preview' : ''}</p></div>`).join('');
+  const prev = `<aside class="aside"><h2>How it will look on the menu</h2><div style="background:#FBF7EF;padding:16px;display:flex;gap:14px">${f.photos[0] && f.photos[0].src ? `<img src="${esc(f.photos[0].src)}" alt="" style="width:100px;height:100px;object-fit:cover;flex:none">` : '<div class="ph" style="width:100px;height:100px;flex:none"></div>'}<div style="min-width:0;display:flex;flex-direction:column;gap:5px"><div style="display:flex;gap:8px;align-items:baseline"><span style="font-size:20px">${esc(f.title) || '<span style="color:#8C7B68">Title</span>'}</span><span style="flex:1;border-bottom:1px dotted #8C7B68"></span><span style="font-size:18px">${f.price && Number(f.price) > 0 ? Number(f.price).toFixed(0) : '—'}</span></div><p style="margin:0;font-size:15px;line-height:1.45;color:#4A3F36">${esc(f.desc)}</p>${f.think ? `<p style="margin:0;font-size:14px;font-style:italic;color:#2F6B66">${f.origin ? esc(f.origin) + ' — ' : ''}Think: ${esc(f.think)}</p>` : ''}${f.status === 'Unavailable' ? '<span class="tag red" style="align-self:flex-start">Currently unavailable</span>' : ''}</div></div></aside>`;
+  view(`<h1>${edit ? 'Edit: ' + esc(f.title || 'menu item') : 'Add menu item'}</h1>${F.banner ? `<div style="margin-top:20px">${F.banner}</div>` : ''}<div class="split"><div>${card(`<form id="mif" novalidate style="display:flex;flex-direction:column;gap:16px">${fld('mi-title', 'Title', f.title, { req: 1, err: er.title })}<div class="g2">${fld('mi-cat', 'Category', f.cat, { req: 1, err: er.cat, opts: [['', 'Choose a category'], ...CATS.map(c => [c, c])] })}${fld('mi-price', 'Price', f.price, { req: 1, err: er.price, ph: '$0.00', type: 'text', extra: ' inputmode="decimal"' })}</div>${fld('mi-desc', 'Description', f.desc, { area: 1 })}<div class="g2">${fld('mi-origin', 'Where it comes from', f.origin, { hint: 'e.g. Uzbekistan' })}${fld('mi-think', 'Think: (what it’s like)', f.think, { hint: 'e.g. a savory baked hand pie' })}</div><div class="fd"><span class="l">Dietary tags</span><div class="row" style="gap:22px">${TAGS.map(t => `<label class="check"><input type="checkbox" data-tag="${t}" ${f.tags.includes(t) ? 'checked' : ''}> ${t}</label>`).join('')}</div></div><div class="fd"><span class="l">Photos</span>${F.photoErr}<div class="photos">${photos}<label class="drop${F.photoErr ? ' bad' : ''}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B5E52" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Upload photo<small>JPG or PNG, under 10 MB</small><input type="file" id="mi-file" accept="image/*"></label></div></div>${edit ? `<div class="row" style="justify-content:space-between;padding:14px 16px;background:#EBE1CF"><div><p style="margin:0;font-size:19px">Availability</p><p style="margin:2px 0 0;font-size:15px;color:#4A3F36">Unavailable dishes stay on the menu, marked “Currently Unavailable.”</p></div><div class="row"><span class="tag ${f.status === 'Unavailable' ? 'red' : ''}">${f.status === 'Unavailable' ? 'Currently unavailable' : f.status === 'Draft' ? 'Draft' : 'Available'}</span>${f.status !== 'Draft' ? `<button type="button" class="btn line sm" id="mi-avail">${f.status === 'Unavailable' ? 'Mark as available' : 'Mark as unavailable'}</button>` : ''}</div></div>` : ''}<div class="row">${edit && f.status !== 'Draft' ? '<button class="btn" type="submit" data-mode="save">Save changes</button>' : '<button class="btn" type="submit" data-mode="publish">Publish</button><button class="btn line" type="submit" data-mode="draft">Save as draft</button>'}<button class="btn line" type="button" id="mi-cancel">Cancel</button><span style="font-size:15px;color:#6B5E52"><span class="star">*</span> Required</span></div></form>`)}</div>${prev}</div>`);
+  const grab = () => { f.title = v('mi-title'); f.cat = v('mi-cat'); f.price = v('mi-price').replace(/^\$/, ''); f.desc = v('mi-desc'); f.origin = v('mi-origin'); f.think = v('mi-think'); f.tags = [...document.querySelectorAll('[data-tag]')].filter(x => x.checked).map(x => x.dataset.tag); };
+  const dirty = () => { grab(); ui.dirty = { what: f.title || 'this dish', label: `You changed ${f.title || 'this dish'}`, save: (quiet) => saveItem(edit && f.status !== 'Draft' ? 'save' : 'draft', quiet) }; };
+  $('#mif').addEventListener('input', dirty); $('#mif').addEventListener('change', e => { if (e.target.id !== 'mi-file') dirty(); });
+  let mode = 'publish';
+  document.querySelectorAll('#mif [data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; });
+  $('#mif').onsubmit = e => { e.preventDefault(); grab(); saveItem(mode); };
+  $('#mi-cancel').onclick = () => { ui.dirty = null; ui.form = null; render(); };
+  const av = $('#mi-avail'); if (av) av.onclick = () => { grab(); f.status = f.status === 'Unavailable' ? 'Published' : 'Unavailable'; dirty(); render(); };
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { grab(); f.photos.splice(+b.dataset.rm, 1); dirty(); render(); });
+  $('#mi-file').onchange = e => {
+    const file = e.target.files[0]; if (!file) return; grab();
+    const okType = /^image\/(jpeg|png)$/.test(file.type) || /\.(jpe?g|png)$/i.test(file.name);
+    if (!okType || file.size > 10 * 1024 * 1024) { F.photoErr = msg('err', `${esc(file.name)} couldn’t be uploaded.`, [`The file is ${!okType ? 'in a format we don’t support' : 'too large (' + (file.size / 1048576).toFixed(1) + ' MB)'}. Please upload a JPG or PNG under 10 MB.`]); render(); return; }
+    const reader = new FileReader();
+    reader.onload = () => { F.photoErr = ''; f.photos.push({ src: reader.result, name: file.name, isNew: true }); F.banner = edit ? msg('ok', 'New photo uploaded.', ['Preview it below. It goes live when you select Save changes.']) : ''; dirty(); render(); };
+    reader.readAsDataURL(file);
+  };
+}
+function saveItem(mode, quiet){
+  const F = ui.form, f = F.f, edit = !!F.id, er = {};
+  if (!f.title) er.title = 'Enter the dish title.';
+  if (mode !== 'draft') { if (!f.cat) er.cat = 'Choose a category.'; if (!f.price) er.price = 'Enter a price.'; }
+  if (f.price && !(Number(f.price) > 0)) er.price = 'Enter a price greater than $0.00, like 14.00.';
+  F.err = er;
+  if (Object.keys(er).length) {
+    const missing = ['title', 'cat', 'price'].filter(k => er[k] && !er[k].includes('greater'));
+    F.banner = missing.length ? msg('err', 'Please complete all required fields.', [`${missing.map(k => ({ title: 'Title', cat: 'Category', price: 'Price' })[k]).join(', ')} ${missing.length === 1 ? 'is' : 'are'} needed. Your other changes are still here.`]) : msg('err', 'The price must be a number greater than $0.00.', ['Check the price field and try again.']);
+    if (quiet) ui.dirty = null; render(); return false;
+  }
+  const dup = D.menu.find(m => m.title.toLowerCase() === f.title.toLowerCase() && m.id !== F.id);
+  if (dup) { F.err = { title: 'This title is already used.' }; F.banner = msg('err', `A menu item called “${esc(dup.title)}” already exists.`, ['Edit the existing dish, or give this one a different title.', `<button type="button" class="link" data-edit-item="${dup.id}">Edit the existing ${esc(dup.title)} →</button>`]); if (quiet) ui.dirty = null; render(); return false; }
+  if ($('#fail-save') && $('#fail-save').checked && !quiet) { F.banner = msg('err', 'Your changes couldn’t be saved.', ['We couldn’t reach the server. Please try again.']); render(); return false; }
+  const item = { ...f, price: f.price ? Number(f.price) : null, photos: f.photos.map(p => ({ src: p.src, name: p.name })), by: S.first, at: stamp() };
+  if (mode === 'draft') item.status = 'Draft'; else if (mode === 'publish' || (edit && f.status === 'Draft')) item.status = 'Published';
+  if (edit) { const i = D.menu.findIndex(m => m.id === F.id); D.menu[i] = { ...D.menu[i], ...item }; } else { item.id = 'm' + Date.now(); D.menu.push(item); }
+  const saved = edit ? D.menu.find(m => m.id === F.id) : item;
+  log(`${S.first} ${mode === 'draft' ? 'saved a draft of' : edit ? 'updated' : 'published'} ${saved.title}`);
+  if (!save_ok()) return false;
+  ui.dirty = null; ui.form = null; ui.sub = { type: 'saved', id: saved.id, mode: mode === 'draft' ? 'draft' : edit ? 'updated' : 'published' };
+  if (!quiet) render(); return true;
+}
+function save_ok(){ try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (x) { if (ui.form) { ui.form.banner = msg('err', 'Your changes couldn’t be saved.', ['This browser is out of storage space for photos. Try a smaller photo.']); render(); } return false; } }
+function itemSaved(){
+  const m = D.menu.find(x => x.id === ui.sub.id), k = ui.sub.mode;
+  const h = k === 'draft' ? 'Draft saved.' : `${esc(m.title)} <i>${k === 'updated' ? 'is updated.' : 'is on the menu.'}</i>`;
+  const line = k === 'draft' ? `${esc(m.title)} is saved but not published, so guests won’t see it yet. Open it from Manage menu any time to finish and publish.` : `${k === 'updated' ? 'Your changes are' : 'It’s'} live now under ${esc(m.cat)}. Saved by ${esc(m.by)} on ${stampText(m.at)}.`;
+  view(`<div role="status" style="max-width:860px">${card(`<div style="display:flex;flex-direction:column;gap:16px">${OK}<h1>${h}</h1><p class="p">${line}</p><div style="background:#EBE1CF;padding:18px;display:flex;gap:16px">${m.photos[0] ? `<img src="${esc(m.photos[0].src)}" alt="" style="width:110px;height:110px;object-fit:cover;flex:none">` : '<div class="ph" style="width:110px;height:110px;flex:none"></div>'}<div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="gap:10px"><span style="font-size:21px">${esc(m.title)}</span><span class="tag ${m.status === 'Draft' ? 'pend' : m.status === 'Unavailable' ? 'red' : ''}">${m.status}</span></div><span style="font-size:16px;color:#6B5E52">${esc(m.cat || 'No category yet')} · ${money(m.price)}</span><p style="margin:0;font-size:16px;line-height:1.5;color:#4A3F36">${esc(m.desc)}</p></div></div><div class="row">${k === 'draft' ? `<button class="btn" data-edit-item="${m.id}">Keep editing</button>` : ''}<button class="btn ${k === 'draft' ? 'line' : ''}" id="ms-back">Back to manage menu</button>${k !== 'updated' ? '<button class="btn line" id="ms-another">Add another item</button>' : ''}</div></div>`)}</div>`);
+  $('#ms-back').onclick = () => { ui.sub = null; render(); };
+  const a = $('#ms-another'); if (a) a.onclick = () => openItemForm(null);
+}
+
+/* ================= demo tools ================= */
+$('#reset-demo').onclick = () => { dialog(`<h2 id="dlg-h">Reset demo data?</h2><p class="p">This puts back the sample requests, events and menu, and clears your changes in this browser.</p><div class="row"><button class="btn" id="rs-yes">Reset</button><button class="btn line" id="rs-no">Cancel</button></div>`); $('#rs-yes').onclick = () => { D = SEED(); save(); ui.dirty = null; closeDialog(); go('dashboard', {}, true); }; $('#rs-no').onclick = closeDialog; };
+window.addEventListener('beforeunload', e => { if (ui.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+const h = (location.hash || '').slice(1);
+if (S && ['dashboard', 'requests', 'events', 'menu', 'digest'].includes(h)) ui.view = h;
+render();
+}
+</script>
+</body>
+</html>
